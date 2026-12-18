@@ -4,6 +4,8 @@ Extract a design element from an image, correct its edges and arrange the result
 
 **New in this release** — [Review and changes](REVIEW.md) · [Verification](TESTING.md) · [Design research](RESEARCH.md)
 
+![Screenshot](01-workspace.png)
+
 ## Try it in one minute
 
 Choose **Open → examples/Ivory-Label.layercut** for a finished 1080 × 1350 design. Select “Small batch” in the layer list, change the words in **Arrange** and watch the preview. Click outside the field to finish. Try **Export → Layout SVG** and compare it with **Layout PNG**.
