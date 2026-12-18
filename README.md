@@ -6,12 +6,8 @@ Extract a design element from an image, correct its edges and arrange the result
 
 ## Try it in one minute
 
-1. Extract the whole ZIP. Open **portable/Layer-Cutter.html** in a current desktop version of Chrome or Edge. It already contains the model.
-2. On the practice label choose **Cutout → Compare**. Move the divider, try the black and white preview dots, then choose **Layout**. Drag the lotus and rotate it using the circular handle. **Source** still shows its original position.
-3. Choose **Open → examples/Ivory-Label.layercut** for a finished 1080 × 1350 design. Select “Small batch” in the layer list, change the words in **Arrange** and watch the preview. Click outside the field to finish. Try **Export → Layout SVG** and compare it with **Layout PNG**.
-4. Open your own PNG, JPG or WebP. Draw a box around the detail or use the **+** beside Layers for the full image. Follow the table below.
-
-**Hosting** is ready. Publish the **docs/** folder. See [HOSTING.md](HOSTING.md) for exact GitHub Pages, cPanel, web server and local preview steps. The other folders are for your computer or repository.
+1. Choose **Open → examples/Ivory-Label.layercut** for a finished 1080 × 1350 design. Select “Small batch” in the layer list, change the words in **Arrange** and watch the preview. Click outside the field to finish. Try **Export → Layout SVG** and compare it with **Layout PNG**.
+2. Open your own PNG, JPG or WebP. Draw a box around the detail or use the **+** beside Layers for the full image. Follow the table below.
 
 On a phone or tablet up to 935 CSS pixels wide, tap **Layers** to add elements or choose **Edit** or **Arrange** for the selected layer. Tap **Canvas** to dismiss a panel. Swipe across the tool strip or use its arrow. Two fingers pan and zoom. Use the half-circle in the top bar for dark mode. On a desktop, **F** toggles side panels and **Escape** restores them. The theme is stored in the browser where available.
 
