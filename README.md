@@ -4,11 +4,14 @@ Extract a design element from an image, correct its edges and arrange the result
 
 **New in this release** — [Review and changes](REVIEW.md) · [Verification](TESTING.md) · [Design research](RESEARCH.md)
 
-![Screenshot](01-workspace.png)
+![GitHub-preview](GitHub-social-preview.png)
 
 ## Try it in one minute
 
 Choose **Open → examples/Ivory-Label.layercut** for a finished 1080 × 1350 design. Select “Small batch” in the layer list, change the words in **Arrange** and watch the preview. Click outside the field to finish. Try **Export → Layout SVG** and compare it with **Layout PNG**.
+
+
+![compare](02-compare.png)
 
 Open your own PNG, JPG or WebP. Draw a box around the detail or use the **+** beside Layers for the full image. Follow the table below.
 
@@ -30,6 +33,8 @@ On a phone or tablet up to 935 CSS pixels wide, tap **Layers** to add elements o
 
 ## Finish the mask
 
+![mask](03-mask.png)
+
 - **Source** changes the crop and anchors all brush strokes to the original pixels. Moving this box changes what gets extracted. Select **Layout** to move a finished cutout.
 - **Cutout** shows final transparency. Compare places the reference on the left of the divider. Turn Compare off for brush work. Preview dots change the inspection background only.
 - **Mask** shows retained pixels in white and removed pixels in black. Click **B&W** to toggle the red overlay. Set the overlay strength to see the photo through it. The Wand operates on a connected area. Erase and Restore accept size, hardness and strength. Two separate 50% erase passes leave about one quarter of an opaque region.
@@ -48,6 +53,8 @@ On a phone or tablet up to 935 CSS pixels wide, tap **Layers** to add elements o
 6. A drop shadow under **Arrange** has its own offset, colour, blur and opacity. Shadows appear in the layout. The individual source PNG stays clean.\n7. Search, duplicate, hide or lock layers. Drag a row onto another to reorder it or use the arrows. Lock protects direct edits. Visibility controls the layout and multi-layer PNG export.
 
 ## Prepare a product batch
+
+![layout](07-layout.png)
 
 1. Open **Layers → Batch** and select up to 50 pictures. Choose **Connected edges** for consistent studio backgrounds, **All matches** for gaps in simple graphics, **AI subject** for mixed scenes or **Keep background** for resizing.
 2. Keep **Trim transparent borders** on for close subject framing. Choose **Native size** to preserve the cutout pixels or select a square, 4∶5, 3∶4, story, landscape, wide or 2000 × 2000 product preset. Choose transparent, white or a solid background.
