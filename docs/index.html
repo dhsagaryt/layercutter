@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Layer Cutter Studio 4 · Extract & arrange</title>
+<meta name="description" content="Extract clean cutouts, refine masks and build layered designs in your browser.">
+<meta name="theme-color" content="#131b2d">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./assets/base.css">
+<link rel="stylesheet" href="./assets/studio.css">
+<link rel="stylesheet" href="./assets/interface.css"></head>
+<body>
+<header>
+<div class="brand"><span class="mark"><i data-i="Layers3"></i></span><span id="product">Layer Cutter</span><b>STUDIO 4</b></div>
+<button id="open" aria-label="Open" title="Open an image or a saved project (Ctrl+O)"><i data-i="FolderOpen"></i>Open</button>
+<input id="input" hidden type="file" accept="image/jpeg,image/png,image/webp,.layercut">
+<button id="board" aria-label="Artboard" title="Edit artboard or start a blank project"><i data-i="PanelsTopLeft"></i><span>Artboard</span></button>
+<div class="fileinfo"><strong id="docName"></strong><span id="docInfo"></span><span id="docStatus" class="srOnly" aria-live="polite"></span></div>
+<div class="grow"></div>
+<button class="darkicon" id="theme" title="Use dark appearance" aria-label="Use dark appearance"><svg class="svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button>
+<button class="darkicon" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)"><i data-i="Undo2"></i></button>
+<button class="darkicon" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><i data-i="Redo2"></i></button>
+<button class="darkicon" id="recovery" aria-label="Local recovery"><i data-i="History"></i></button>
+<button class="darkicon" id="help" aria-label="Quick guide" title="Quick guide and shortcuts (?)"><i data-i="CircleHelp"></i></button>
+<span class="sep"></span>
+<button id="saveProject" aria-label="Save project" title="Save a project with its original and masks (Ctrl+S)"><i data-i="Save"></i><span>Save project</span></button>
+<button class="primary" id="export" aria-label="Export" title="Export artwork (Ctrl+Enter)"><i data-i="Download"></i>Export</button>
+</header>
+<main>
+<aside id="layersPanel">
+<div class="section intro"><div class="flex between"><h2>Layers <small id="total"></small></h2><button id="full" class="icon" title="New layer covering the entire image" aria-label="Full image layer"><i data-i="Plus"></i></button></div>
+<div class="splitRow"><button id="split" class="tint wide"><i data-i="ScanLine"></i>Auto split</button><button id="batch" title="Cut out a batch of photos"><i data-i="Images"></i>Batch</button></div></div>
+<div class="layeradd"><button id="typeBtn" title="New text (T)"><i data-i="Type"></i>Text</button><button id="shapeBtn" title="Add shape"><i data-i="Shapes"></i>Shape</button><button id="photoBtn" title="Place one or more images"><i data-i="ImagePlus"></i>Image</button></div>
+<input type="file" hidden accept="image/jpeg,image/png,image/webp" id="photos" multiple>
+<div class="search"><input type="search" id="findLayer" placeholder="Find a layer" aria-label="Find a layer"></div>
+<div id="stack"></div>
+<div class="under">
+<div id="base" role="button" tabindex="0" title="Return to the original and draw a new box"><img alt="" id="miniSource"><div><b>Original</b><small>Locked reference</small></div><i data-i="Lock"></i></div>
+<div class="flex between ops">
+<button id="up" class="icon" title="Move layer up" aria-label="Move up"><i data-i="ArrowUp"></i></button>
+<button id="down" class="icon" title="Move layer down" aria-label="Move down"><i data-i="ArrowDown"></i></button>
+<button id="dup" class="icon" title="Duplicate selection (Ctrl+D)" aria-label="Duplicate layer"><i data-i="Copy"></i></button>
+<button id="lock" class="icon" title="Lock layer" aria-label="Toggle layer lock"></button>
+<button id="del" class="icon danger" title="Delete layer" aria-label="Delete layer"><i data-i="Trash2"></i></button></div>
+<div class="palette"><div class="flex between"><h3>Image colours</h3><button class="text" id="savePalette" title="Download source colours as CSS">Save CSS</button></div><div id="colors"></div><small>Click a swatch to copy its HEX value.</small></div>
+</div></aside>
+<div id="centre">
+<div class="bar flex between">
+<div id="views" class="seg"><button data-v="original">Source</button><button data-v="cutout">Cutout</button><button data-v="mask">Mask</button><button data-v="all">Layout</button></div>
+<div class="zoom flex"><button class="icon" id="focusMode" title="Toggle side panels (F)" aria-label="Hide side panels" aria-pressed="false"><i data-i="PanelsTopLeft"></i></button><button class="icon" id="smaller" title="Zoom out (−)" aria-label="Zoom out"><i data-i="Minus"></i></button><button id="real" title="Actual pixels (1)">100%</button><button class="icon" id="bigger" title="Zoom in (+)" aria-label="Zoom in"><i data-i="Plus"></i></button><button class="icon" id="fit" title="Fit view (0)" aria-label="Fit view"><i data-i="Maximize2"></i></button></div>
+</div>
+<div id="work">
+<div id="tools"></div>
+<div id="stage" tabindex="0" aria-label="Artwork. Draw a box or choose a selection tool.">
+<canvas id="screen"></canvas>
+<div id="context" class="float"></div>
+<div id="mats" class="float"></div>
+<div id="drop"><i data-i="Upload"></i> Drop image or project</div>
+</div></div>
+<div class="status flex"><i data-i="MousePointer2"></i><span id="hint"></span><div class="grow"></div><span id="coords"></span></div>
+</div>
+<aside id="properties">
+<div id="none" class="section"><h2>Select an element</h2><p>Draw a box or use a polygon for precise edges. Auto split can find separate items on a plain background.</p><button id="cutWhole" class="primary wide"><i data-i="ScanFace"></i>Select subject · AI</button><button id="addPhotoEmpty" class="wide">Place a photo</button><button id="first" class="wide tint">Use full image</button></div>
+<div id="editor">
+<div class="section inspect">
+<div class="flex between"><h2 id="previewCaption">Layer preview</h2><button class="icon" id="inspect" title="Inspect this layer in the workspace" aria-label="Inspect layer"><i data-i="ZoomIn"></i></button></div>
+<div id="previewMat" class="check"><canvas id="preview" title="Click to sample the background"></canvas></div>
+<div class="flex between" id="matbar"><div class="flex" id="swatches"></div><span id="pixels"></span></div>
+<input id="layerName" maxlength="80" aria-label="Layer name" type="text">
+</div>
+<div class="seg inspectTabs"><button data-tab="extract">Extract</button><button data-tab="looks">Colour</button><button data-tab="place">Arrange</button></div>
+<div id="locked" hidden><span>Layer locked</span><button class="text" id="unlock">Unlock</button></div>
+<div id="controls">
+<div id="extract">
+<div class="section area"><div class="flex between"><h3 id="cropName">Source crop</h3><button class="text" id="subject" title="Mark the centre as subject and the edges as background">Guide from centre</button></div>
+<p class="muted" id="photoHint" hidden>Edits use this photo’s original resolution. Position it in Layout.</p><div class="geometry" id="bounds"></div>
+<div class="aiRow" hidden id="aiRow"><button class="tint wide" id="aiCut"><i data-i="ScanFace"></i>Select subject · AI</button></div>
+<div class="flex between active-mask"><small id="maskState"></small><button id="resetMask" class="text">Clear mask</button></div><div id="aiTune" hidden></div><button class="text" hidden id="clearAI">Remove AI mask</button>
+</div>
+<div class="section" id="keyPanel">
+<div class="flex between tight"><h2>Background</h2><button class="text" id="guess" title="Sample the most common edge colour">Auto pick</button></div>
+<select id="mode" aria-label="Background removal">
+<option value="none">Keep original</option><option value="edge">Remove connected edges</option><option value="all">Remove all matches</option><option value="ink">Single-ink logo or text</option></select>
+<p id="markInfo" class="muted" hidden></p><div id="keyOptions"><div class="flex keyrow"><label class="picker" title="Set a custom colour"><input type="color" id="key" aria-label="Background colour"></label>
+<button class="hex" id="hex" title="Copy background HEX"></button><div class="grow"></div><button class="icon" id="pick" aria-label="Pick background" title="Pick a colour from the artwork (I)"><i data-i="Pipette"></i></button></div>
+<div class="flex between" id="extraControl"><span id="extraKeys"></span><button class="text" id="anotherKey" title="Click a second background shade on the source">+ Sample shade</button></div>
+<div id="inkBox" hidden><div class="flex between"><label class="flex">Ink colour <input type="color" id="foreground" value="#15192a"></label><button class="text" id="pickInk">Sample ink</button></div>
+<small id="lowInk" role="status">Pick a foreground different from the background.</small>
+<p class="muted">Choose the flat background above and a solid ink pixel here. Mixed edge pixels become partially transparent.</p></div>
+<div id="ordinaryKey"><div id="keySliders"></div>
+<label class="toggle"><input id="fringe" type="checkbox">Clean colour fringes</label></div></div>
+</div>
+<div class="section">
+<div class="flex between tight"><h2>Refine edges</h2><button class="text" id="resetEdges">Reset</button></div>
+<button id="showMaskOverlay" class="wide">Inspect red mask overlay</button><div id="edgeSliders"></div>
+<label class="toggle"><input type="checkbox" id="inverse">Invert mask inside crop</label>
+<div class="flex between"><span id="strokeInfo"></span><button id="clearStrokes" class="text">Clear edits</button></div>
+</div>
+</div>
+<div id="looks" hidden>
+<div class="section"><div class="flex between"><h2>Colour correction</h2><button class="text" id="resetLooks">Reset</button></div>
+<div id="toneSliders"></div>
+<label class="field">Tint colour<input type="color" id="ink"></label>
+<div class="twocol"><button id="mono">Greyscale</button><button id="solidInk">Solid tint</button></div>
+<p class="muted info">Masking uses the original colours. These edits apply to the visible cutout and all its exports.</p></div></div>
+<div id="place" hidden>
+<div id="typography" class="section" hidden><h2>Text</h2>
+<textarea id="copyText" maxlength="2000" rows="3" aria-label="Edit layer text"></textarea>
+<select id="face" aria-label="Font family"></select>
+<div class="twocol"><label>Size · px<input id="size" type="number" min="1" max="1200"></label><label>Leading · %<input id="leading" type="number" min="50" max="300"></label></div>
+<div class="flex between"><label class="toggle"><input id="bold" type="checkbox">Bold</label><label class="toggle"><input id="italic" type="checkbox">Italic</label>
+<select id="justify" aria-label="Text alignment"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></div></div>
+<div id="shapeProps" class="section" hidden>
+<h2>Shape</h2><select id="form" aria-label="Shape"><option value="rect">Rectangle</option><option value="ellipse">Ellipse</option><option value="diamond">Diamond</option><option value="star">Star</option><option value="seal">Seal</option></select>
+<div class="twocol"><label>Width<input id="shapeW" min="1" max="12000" type="number"></label><label>Height<input id="shapeH" min="1" max="12000" type="number"></label>
+<label>Corner radius<input id="radius" type="number" min="0" max="6000"></label><label>Stroke · px<input id="linewidth" type="number" min="0" max="500"></label></div>
+<label class="field">Stroke colour<input type="color" id="line"></label><label class="toggle"><input id="outlineOnly" type="checkbox">Outline only</label></div>
+<div id="fillRow" class="section" hidden><label class="field">Fill colour<input type="color" id="fill"></label></div>
+<div class="section"><div class="flex between"><h2>Transform</h2><button class="text" id="resetPlace">Reset</button></div>
+<div class="twocol"><label>X · px<input type="number" id="leftPos" min="-50000" max="50000"></label><label>Y · px<input type="number" id="topPos" min="-50000" max="50000"></label><label>Scale · %<input type="number" id="scale" min="1" max="2000"></label><label>Rotate · °<input type="number" id="rot" min="-360" max="360"></label></div>
+<div class="twocol"><button id="mirrorX"><i data-i="FlipHorizontal"></i>Flip X</button><button id="mirrorY"><i data-i="FlipVertical"></i>Flip Y</button></div>
+<h3 class="info">Align to artboard</h3><div class="flex between" id="alignment"></div>
+<div id="alphaSlider"></div><label class="field">Blend<select id="blend"></select></label>
+</div>
+<div class="section effect"><label class="toggle"><input id="enableDrop" type="checkbox">Drop shadow</label>
+<div id="effectOptions" hidden>
+<div class="twocol"><label>Offset X · px<input id="dropX" type="number" min="-2000" max="2000"></label><label>Offset Y · px<input id="dropY" type="number" min="-2000" max="2000"></label></div>
+<div id="dropSliders"></div><div class="flex between"><label class="flex">Colour <input type="color" id="dropColour"></label><button class="text" id="resetDrop">Reset</button></div></div></div>
+<div class="section"><div class="flex between"><h2>Artboard</h2><button id="board2" class="text">Edit size</button></div><small id="boardMetrics"></small><p class="muted info">The layout export uses these transforms. Individual cutouts keep their source resolution.</p></div>
+</div></div>
+<div class="section bottomActions"><button id="quick" class="wide"><i data-i="Download"></i>Cutout PNG</button><button id="copyPNG" title="Copy active layer to clipboard" aria-label="Copy PNG" class="icon"><i data-i="Copy"></i></button></div>
+</div></aside>
+</main>
+<nav id="mobileDock" aria-label="Workspace panels">
+<button id="mobileLayers" aria-expanded="false" aria-controls="layersPanel"><i data-i="Layers3"></i><span>Layers</span></button>
+<button id="mobileCanvas"><i data-i="Maximize2"></i><span>Canvas</span></button>
+<button id="mobileAI"><i data-i="ScanFace"></i><span>AI cut</span></button>
+<button id="mobileProperties" aria-expanded="false" aria-controls="properties"><i data-i="SlidersHorizontal"></i><span>Edit</span></button>
+</nav>
+<dialog id="boardDlg" aria-label="Artboard settings"><div class="dtitle"><h1>Artboard</h1><button class="icon closer" aria-label="Close"><i data-i="X"></i></button></div>
+<div class="inside">
+<label class="field">Preset<select id="paperSize"><option value="">Custom size</option><option value="source">Match source</option><option value="1080,1350">Portrait · 4∶5</option><option value="1080,1080">Square · 1∶1</option><option value="1080,1920">Story · 9∶16</option><option value="1920,1080">Wide · 16∶9</option><option value="1200,628">Link preview</option><option value="1200,900">4 × 3 in · 300 ppi</option><option value="2480,3508">A4 · 300 ppi</option><option value="3508,2480">A4 landscape · 300 ppi</option><option value="3508,4961">A3 · 300 ppi</option></select></label>
+<div class="twocol"><label>Width · px<input type="number" id="boardW" min="1" max="12000"></label><label>Height · px<input type="number" id="boardH" min="1" max="12000"></label></div>
+<label class="field">Background<input type="color" id="boardBg"></label><label class="toggle"><input type="checkbox" id="transparent">Transparent background</label>
+<label class="toggle"><input type="checkbox" id="adapt">Fit current design proportionally to new size</label>
+<p class="muted">Changing the artboard keeps the source intact. New blank project starts a separate design and clears the editor.</p>
+<p id="boardError" role="alert"></p><div class="buttons"><button id="blank">New blank project</button><button class="primary" id="applyBoard">Apply to layout</button></div>
+</div></dialog>
+<dialog id="draftDlg" aria-label="Local recovery"><div class="dtitle"><h1>Local recovery</h1><button class="icon closer" aria-label="Close"><i data-i="X"></i></button></div><div class="inside">
+<label class="toggle"><input id="autoSave" type="checkbox">Keep the latest draft in this browser</label>
+<p>After a pause in editing, this replaces the previous recovery copy, including its original images. Use only on your own device. Clearing site data can erase it. Save a project file for long-term storage.</p>
+<p class="muted" id="recoveryStatus"></p><p id="draftDetail"></p>
+<div class="buttons"><button class="danger" id="recoverClear">Delete copy</button><button id="recoverOpen" class="primary">Open copy</button></div>
+</div></dialog>
+<dialog id="batchDlg" aria-label="Batch cutouts"><div class="dtitle"><h1>Batch cutouts</h1><button class="icon closer" aria-label="Close"><i data-i="X"></i></button></div>
+<div class="inside"><p>Process up to 50 images with the same settings. Use connected edges for plain backdrops or choose AI subject for photos. Your open project stays separate.</p>
+<input type="file" accept="image/png,image/jpeg,image/webp" multiple id="batchFiles" hidden>
+<p id="batchError" role="alert" hidden></p>
+<div class="flex between"><button id="addBatch"><i data-i="Images"></i>Select images</button><b id="batchTitle" aria-live="polite">No files selected</b></div>
+<div id="batchPeek" hidden><div class="check dialogImage"><canvas id="batchPreview"></canvas></div><small id="batchPreviewLabel" role="status"></small><button class="text" id="batchSee">Check first cutout at export settings</button></div>
+<label class="field">Removal<select id="batchMode"><option value="edge">Connected edges</option><option value="all">All matches</option><option value="none">Keep background</option></select></label>
+<div class="flex between"><label class="toggle"><input type="checkbox" id="batchGuess" checked>Detect colour per photo</label><input type="color" id="batchColour" aria-label="Fixed background colour" value="#ffffff"></div>
+<label class="field"><span id="batchTolLabel">Tolerance</span><input type="range" min="0" max="180" value="18" id="batchTolerance"></label>
+<label class="field"><span id="batchSoftLabel">Transition</span><input type="range" min="0" max="100" value="22" id="batchSoft"></label>
+<label class="toggle"><input type="checkbox" id="batchFringe" checked>Clean colour fringes</label>
+<label class="toggle"><input type="checkbox" id="batchTrim" checked>Trim transparent borders</label>
+<label class="field">Canvas<select id="batchCanvas"><option value="">Native size</option><option value="1080,1080">Square · 1080 × 1080</option><option value="1080,1350">Portrait · 1080 × 1350</option><option value="1080,1440">Portrait · 1080 × 1440</option><option value="1080,1920">Story · 1080 × 1920</option><option value="1200,900">Landscape · 1200 × 900</option><option value="1920,1080">Wide · 1920 × 1080</option><option value="2000,2000">Product · 2000 × 2000</option></select></label>
+<div class="field flex between" id="batchBackRow"><label for="batchBack">Backdrop</label><select id="batchBack"><option value="">Transparent</option><option value="white">White</option><option value="custom">Solid colour</option></select><input type="color" value="#eff2f7" id="batchBg" hidden aria-label="Backdrop colour"></div>
+<label class="field">Padding · px<input type="number" min="0" max="500" id="batchPad" value="0"></label>
+<small id="batchFitHelp">Native size keeps the original pixels and adds padding outside the cutout.</small>
+<div class="buttons"><button class="closer">Close</button><button class="primary" disabled id="runBatch">Download PNGs as ZIP</button></div>
+</div></dialog>
+<dialog id="guide" aria-label="Quick guide"><div class="dtitle"><h1>Working with layers</h1><button class="icon closer" aria-label="Close"><i data-i="X"></i></button></div>
+<div class="inside">
+<h3>1. Open a reference</h3><p>Drop, paste or open a PNG, JPG or WebP. Work on a clean, high-resolution original. Everything runs locally. Save a project before closing the tab.</p>
+<h3>2. Make the first cut</h3><p>Use <b>Batch</b> for up to 50 files. Choose native size or a fixed canvas. Check the first cutout at export settings before downloading the ZIP. For a sheet of separate icons, try <b>Auto split</b>. Tick <b>Group elements on the same line</b> for text. This can also combine unrelated items at the same height. For a photo, draw a box with some space around the subject or outline it with Polygon. Click the first point or press Enter to close the path. Use Backspace to undo a point. After closing, drag individual points with Adjust. Hold M for a magnified pixel view.</p>
+<h3>3. Clean the edges</h3><p><b>Connected edges</b> removes matching areas that touch the crop border. <b>All matches</b> also opens up gaps inside letters and patterns. Sample the background with the eyedropper. Raise tolerance gradually. Use <b>+ Sample shade</b> to include up to four other colours. Click a sampled dot to remove it. Inspect over black and white. Choose <b>Cutout → Compare</b> to slide between original and edited areas.</p>
+<p>For solid-colour lettering on a plain backdrop, choose <b>Single-ink logo or text</b>. Pick the background, then use <b>Sample ink</b> on a solid interior pixel. Edge coverage controls transparency. Switch to <b>Mask</b> and toggle between B&amp;W and the red overlay to spot missing details.</p>
+<p><b>Select subject · AI</b> estimates the main object inside your crop on this device. If an area is missing, use Restore. Erase reduces extra background. For crisp icons on a flat colour, start with Auto pick or the wand. The hosted version fetches its model files on the first use.</p>
+<p><b>Guided</b> is useful for photographs. Start with a box, choose Keep original, then mark the subject in green and its background in red. Add more marks for missed colours. Keep strokes away from edges and check the preview. The tool uses colour and local edges, so similar tones may need brush corrections. You can reset the brush marks with Guided → Clear.</p>
+<p><b>Wand</b> applies a local edit to touching pixels of a similar colour. Choose Remove, Keep only or Restore. Use the brushes for the last few pixels. Mask view shows white where the image remains. All edits stay attached to the original image coordinates, even when you change the crop.</p>
+<h3>4. Arrange a new design</h3><p>Choose <b>Layout</b> to move cutouts without changing their masks. Drag a corner to scale or use the small circle to rotate. Hold Shift to rotate in 15° steps. Hold Alt to ignore snapping. Click Preview to hide guides. Choose Move to leave Pan and resume positioning. Add text, shapes and images from the Layers panel. Type to see changes live. Choose <b>Image → Extract</b> to cut out a placed photo. Add a drop shadow under <b>Arrange</b>. Pick Artboard to change dimensions or the background. You can also start a blank project there.</p>
+<h3>5. Save or export</h3><p><b>Save project</b> embeds the source and all selections in a .layercut file. Open it here later. PNG exports the current cutout. ZIP exports visible layers separately. Choose <b>Align each PNG</b> for one transparent file per layer in its final position. PSD can include editable masks for transformed photos and cutouts, plus a hidden reference. Text and shapes stay editable in the project. They export as pixels in PSD. SVG trace outlines one silhouette. Layout SVG keeps new shapes and text editable with embedded raster photos. Enable optional local recovery with the history icon in the top bar. Covered content cannot be recovered.</p>
+<h3>Workspace</h3><p>On a phone, use <b>Layers</b> or <b>Edit</b> in the bottom bar. Tap <b>Canvas</b> to close the panel. Swipe across the tools for more. Pinch to zoom and move the canvas. On desktop, press <b>F</b> to hide or restore both side panels. The half-circle button switches between light and dark.</p>
+<div class="shortcuts"><span>Layout / Add text / Lasso</span><b>A / T / L</b><span>Magnifier / Guided cut</span><b>Hold M / G</b><span>Box / Oval / Polygon</span><b>B / O / P</b><span>Adjust box / Pan</span><b>V / Space + drag</b><span>Wand / Sample</span><b>W / I</b><span>Erase / Restore / Size</span><b>E / R / [ ]</b><span>Zoom / Fit / Actual</span><b>Wheel / 0 / 1</b><span>Nudge crop</span><b>Arrows · Shift for 10 px</b><span>Undo / Redo</span><b>Ctrl Z / Ctrl Shift Z</b><span>Save project / Export</span><b>Ctrl S / Ctrl Enter</b></div>
+<p class="muted">PSD and project files may contain the full original. Share an individual PNG when you only want someone to see one cutout. Supports 8-bit RGB images up to 32 MP, 12,000 px per side. Large documents need more RAM. For commercial artwork, use assets you have permission to reuse.</p>
+<button id="example">Load practice label</button>
+</div></dialog>
+<dialog id="splitDlg" aria-label="Auto split"><div class="dtitle"><h1>Auto split</h1><button class="icon closer" aria-label="Close"><i data-i="X"></i></button></div>
+<div class="inside"><p>Find separate graphics on a plain or transparent background. Click the background in the preview to sample it.</p>
+<div class="dialogImage check"><canvas id="map"></canvas></div>
+<div class="flex between" id="summary"></div>
+<div class="flex between rowspace"><label for="splitMode">Background</label><select id="splitMode"><option value="colour">Sampled colour</option><option value="alpha">Transparency only</option></select><input type="color" id="splitKey" aria-label="Auto split background colour"></div>
+<label class="toggle"><input id="byRow" type="checkbox">Group elements on the same line</label>
+<div id="splitSliders"></div>
+<label class="toggle"><input id="replace" type="checkbox">Replace existing layers</label>
+<p id="splitNote" class="muted"></p>
+<div class="buttons"><button class="closer">Cancel</button><button id="runSplit" class="primary">Add layers</button></div>
+</div></dialog>
+<dialog id="exportDlg" aria-label="Export"><div class="dtitle"><h1>Export artwork</h1><button class="icon closer" aria-label="Close"><i data-i="X"></i></button></div>
+<div class="inside">
+<div class="seg formats" id="formats"><button data-f="png">PNG</button><button data-f="zip">ZIP</button><button data-f="psd">PSD</button><button data-f="mask">Mask</button><button data-f="svg">SVG trace</button><button data-f="stack">Layout PNG</button><button data-f="layoutsvg">Layout SVG</button><button data-f="jpg">JPEG</button><button data-f="webp">WebP</button><button data-f="pdf">Print PDF</button></div>
+<p id="formatHelp"></p>
+<div id="vectorOpts" hidden><label class="field">Fill<input type="color" value="#153e38" id="svgInk"></label><label class="field">Alpha threshold<input type="range" id="threshold" min="1" max="255" value="128"></label><label class="field">Simplification<select id="simplify"><option value="0">Pixel edges</option><option value=".65" selected>Fine</option><option value="1.4">Medium</option><option value="3">Coarse</option></select></label></div>
+<label class="field" id="qualityRow" hidden><span id="qualityLabel">Quality</span><input id="quality" type="range" min="40" max="100" value="94"></label>
+<div id="zipOptions" hidden>
+<label class="toggle"><input type="checkbox" id="aligned">Align each PNG to the full artboard</label>
+<label class="toggle"><input type="checkbox" id="manifest">Include layer positions and colours as JSON</label>
+</div>
+<div id="cropOptions"><label class="field">Canvas<select id="trim"><option value="crop">Selection bounds</option><option value="trim">Trim transparent pixels</option><option value="full">Full source for crops</option></select></label>
+<label class="field" id="padRow">Transparent padding<input type="number" id="pad" min="0" max="500" value="0"></label></div>
+<label class="field" id="scaleRow">Output scale<select id="factor"><option value="1">1× · Original pixels</option><option value="2">2× · Lanczos</option><option value="4">4× · Lanczos</option></select></label>
+<label class="field" id="ppiRow">Print resolution<select id="ppi"><option>72</option><option>96</option><option>150</option><option selected>300</option><option>600</option></select></label>
+<div id="psdOptions"><label class="toggle"><input type="checkbox" checked id="asMasks">Editable masks on cutouts and photos</label><label class="toggle"><input type="checkbox" checked id="refPSD">Include a hidden original</label></div>
+<div id="dimensions"></div><p id="exportWarning" role="status" hidden></p><p class="muted" id="exportNote"></p>
+<div class="buttons"><button class="closer">Cancel</button><button class="primary" id="doExport"><i data-i="Download"></i>Download</button></div>
+</div></dialog>
+<div id="notice" aria-live="polite" hidden role="status"></div><div id="busy" hidden><div><span class="spinner"></span><span id="busyLabel"></span><button id="stopBatch" hidden>Cancel</button></div></div>
+<script src="./assets/config.js"></script>
+<script src="./assets/icons.js"></script>
+<script src="./assets/model.js"></script>
+<script src="./assets/smart.js"></script>
+<script src="./assets/detail.js"></script>
+<script src="./assets/handoff.js"></script>
+<script src="./assets/layout.js"></script>
+<script src="./assets/refine.js"></script>
+<script src="./assets/masking.js"></script>
+<script src="./assets/engine.js"></script>
+<script src="./assets/io.js"></script>
+<script src="./assets/projects.js"></script>
+<script src="./assets/workspace.js"></script>
+<script src="./assets/actions.js"></script>
+<script src="./assets/production.js"></script>
+<script src="./assets/studio.js"></script>
+<script src="./assets/sample.js"></script>
+<script src="./assets/interface.js"></script>
+<script src="./assets/init.js"></script></body></html>

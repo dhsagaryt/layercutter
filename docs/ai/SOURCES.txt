@@ -1,0 +1,9 @@
+ONNX Runtime Web 1.22.0
+https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.22.0.tgz
+sha512-Ud/+EBo6mhuaQWt/OjaOk0iNWjXqJoeeMFr6xQEERZdIZH2OWpGzuujz7lfuOBjUa6TEE/sc4nb7Da5dNL34fg==
+U2-Net by Xuebin Qin and colleagues, ONNX export distributed through rembg
+https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
+sha256 309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8
+https://raw.githubusercontent.com/microsoft/onnxruntime/v1.22.0/LICENSE
+https://raw.githubusercontent.com/xuebinqin/U-2-Net/master/LICENSE
+https://raw.githubusercontent.com/danielgatis/rembg/main/LICENSE.txt

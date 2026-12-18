@@ -1,0 +1,25 @@
+{
+  "name": "Layer Cutter Studio",
+  "short_name": "Layer Cutter",
+  "description": "Extract individual design elements and arrange them into new artwork.",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eff2f7",
+  "theme_color": "#131b2d",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
