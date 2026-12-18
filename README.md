@@ -6,8 +6,9 @@ Extract a design element from an image, correct its edges and arrange the result
 
 ## Try it in one minute
 
-1. Choose **Open → examples/Ivory-Label.layercut** for a finished 1080 × 1350 design. Select “Small batch” in the layer list, change the words in **Arrange** and watch the preview. Click outside the field to finish. Try **Export → Layout SVG** and compare it with **Layout PNG**.
-2. Open your own PNG, JPG or WebP. Draw a box around the detail or use the **+** beside Layers for the full image. Follow the table below.
+Choose **Open → examples/Ivory-Label.layercut** for a finished 1080 × 1350 design. Select “Small batch” in the layer list, change the words in **Arrange** and watch the preview. Click outside the field to finish. Try **Export → Layout SVG** and compare it with **Layout PNG**.
+
+Open your own PNG, JPG or WebP. Draw a box around the detail or use the **+** beside Layers for the full image. Follow the table below.
 
 On a phone or tablet up to 935 CSS pixels wide, tap **Layers** to add elements or choose **Edit** or **Arrange** for the selected layer. Tap **Canvas** to dismiss a panel. Swipe across the tool strip or use its arrow. Two fingers pan and zoom. Use the half-circle in the top bar for dark mode. On a desktop, **F** toggles side panels and **Escape** restores them. The theme is stored in the browser where available.
 
