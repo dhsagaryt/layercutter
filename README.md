@@ -2,7 +2,7 @@
 
 Extract a design element from an image, correct its edges and arrange the result on a new artboard. All image processing runs in your browser. The included AI model works on the device. No account, external AI service, API key or database is required.
 
-**New in this release** — [Review and changes](REVIEW.md) · [Verification](TESTING.md) · [Hosting instructions](HOSTING.md) · [Design research](RESEARCH.md)
+**New in this release** — [Review and changes](REVIEW.md) · [Verification](TESTING.md) · [Design research](RESEARCH.md)
 
 ## Try it in one minute
 
